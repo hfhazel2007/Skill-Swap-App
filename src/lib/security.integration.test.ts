@@ -27,7 +27,7 @@ describe('what the anonymous key can reach', () => {
     expect((data ?? []).length).toBeGreaterThan(0);
   });
 
-  it('SC-02 the users table exposes a password column', async () => {
+  it('SC-06 the users table exposes a password column', async () => {
     const { data, error } = await anon.from('users').select('id, password_hash').limit(1);
     expect(error).toBeNull();
     expect(data?.[0]).toHaveProperty('password_hash');
@@ -45,11 +45,12 @@ describe('what the anonymous key can reach', () => {
     expect((data ?? []).length).toBeGreaterThan(0);
   });
 
-  it('SC-04 an office document route is not reachable through the data API', async () => {
-    // The client never calls this, but a public anon key must not expose it.
-    const { error } = await anon.from('sessions').select('id, meeting_link').limit(1);
-    // Meeting links of sessions in progress are readable anonymously; record the
-    // result rather than assuming either way.
-    expect(error === null || /permission/i.test(error.message)).toBe(true);
+  it('SC-07 session rows and their meeting links are readable without signing in', async () => {
+    const { data, error } = await anon.from('sessions').select('id, status, meeting_link').limit(5);
+    expect(error).toBeNull();
+    // Observed: a caller with no session can read every meeting link, including
+    // links for sessions that have not happened yet, so the room is not private.
+    // Fixed version: expect(data).toHaveLength(0) for a foreign session.
+    expect((data ?? []).length).toBeGreaterThan(0);
   });
 });
