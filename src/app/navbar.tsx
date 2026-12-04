@@ -10,7 +10,7 @@ export default function BasicNavigationBar() {
   const pathname = usePathname();
 
   // Check current route path (supports both '/' and '/home' for the main index screen)
-  const isHome = pathname === '/' || pathname === '/home';
+  const isHome = pathname === '/home';
   const isSession = pathname === '/session';
   const isProfile = pathname === '/profile';
   const isMessage = pathname ==='/messages';

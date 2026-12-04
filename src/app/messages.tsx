@@ -49,7 +49,7 @@ function formatTime(date: Date = new Date()): string {
 export default function MessagePage() {
   const { userId } = useAuth();
   const router = useRouter();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<{ scrollToEnd: (options?: { animated?: boolean }) => void } | null>(null);
 
   const [threads, setThreads] = useState<ConversationThread[]>([]);
   const [activeRequestId, setActiveRequestId] = useState<number | null>(null);
@@ -74,7 +74,7 @@ export default function MessagePage() {
           receiver:users!receiver_id ( id, full_name, avatar_url ),
           skill:skills!requested_skill_id ( name )
         `)
-        .or(`requester_id.eq.${userId},receiver_id.eq.${userId}`)
+        .or(`requester_id.eq.${userId},receiver_id.eq.${userId}`)//requester_id==user_id || receiver_id==user_id
         .in('status', ['ACCEPTED', 'PENDING'])
         .order('id', { ascending: false });
 
@@ -183,8 +183,8 @@ export default function MessagePage() {
         <View style={styles.chatHeader}>
   <View style={styles.chatPartnerInfo}>
     <Pressable
-      style={styles.iconButton}
-      onPress={() => router.push('/messages')}>
+      style={styles.backButton}
+      onPress={() => setActiveRequestId(null)}>
       <Ionicons name="arrow-back-outline" size={22} color="#4C1D95" />
     </Pressable>
 
@@ -210,24 +210,18 @@ export default function MessagePage() {
       </Text>
     </View>
   </View>
-
-  <Pressable
-    style={styles.videoButton}
-    onPress={() => router.push('/session')}>
-    <Ionicons name="videocam-outline" size={21} color="#7C3AED" />
-  </Pressable>
 </View>
 
         {/* Messages Feed + Input Bar */}
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
-            ref={scrollRef}
+        <ScrollView
+            ref={scrollRef as any}
             contentContainerStyle={styles.chatScrollContent}
             showsVerticalScrollIndicator={false}
             onContentSizeChange={() =>
-              scrollRef.current?.scrollToEnd({ animated: true })
+                scrollRef.current?.scrollToEnd({ animated: true })
             }>
             {/* Context Pill Banner */}
             <View style={styles.contextBanner}>
@@ -538,6 +532,16 @@ const styles = StyleSheet.create({
     color: '#EDE9FE',
     fontSize: 12,
     lineHeight: 17,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FAF5FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E9D5FF',
   },
   heroImage: {
     width: 80,

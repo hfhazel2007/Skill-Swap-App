@@ -2,14 +2,14 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
@@ -17,7 +17,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullname, setFullname] = useState('');
+  const [full_name, setFullname] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,8 +37,8 @@ export default function LoginScreen() {
     if (data.user) {
       const { error: profileError } = await supabase.from('users').insert({
         user_id: data.user.id,
-        fullname: fullname.trim() || 'New User',
-        coin_balance: 0,
+        full_name: full_name.trim() || 'New User',
+        coin_balance: 50,
       });
       if (profileError) {
         console.error('Failed to create user profile:', profileError.message);
@@ -111,7 +111,7 @@ export default function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Full name"
-              value={fullname}
+              value={full_name}
               onChangeText={setFullname}
             />
           </View>

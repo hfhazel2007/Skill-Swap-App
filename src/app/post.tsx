@@ -142,7 +142,7 @@ export default function ManagePostPage() {
     setDescription('');
     setModalVisible(true);
   }
-
+  //giving options for user to create title of post
   function handleSelectSkillChip(skill: SkillOption) {
     setSelectedSkillId(skill.id);
     setSkillNameInput(skill.name);
